@@ -2,11 +2,6 @@
 
 build/
 
-imgui.ini
-
-.vscode/
-!.vscode/settings.json
-
 *.o
 *.obj
 *.so
