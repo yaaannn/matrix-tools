@@ -1,0 +1,17 @@
+.DS_Store
+
+build/
+
+imgui.ini
+
+.vscode/
+!.vscode/settings.json
+
+*.o
+*.obj
+*.so
+*.dylib
+*.dll
+*.a
+*.lib
+*.exe
