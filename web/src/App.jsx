@@ -1,4 +1,4 @@
-import { startTransition, useEffect, useMemo, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 
 import {
   Alert,
@@ -32,8 +32,8 @@ import {
 
 import { invokeStringExport, warmupWasmModule } from "./wasmClient.js";
 
-const { Header, Content } = Layout;
-const { Title, Paragraph, Text } = Typography;
+const { Content } = Layout;
+const { Paragraph, Text } = Typography;
 const { TextArea } = Input;
 
 const initialMatrixA = `1 0 0 1
@@ -74,6 +74,17 @@ function summarizeResult(result) {
   ].filter(Boolean);
 }
 
+function CompactLabeledInput({ label, value, onChange, className = "" }) {
+  const nextClassName = ["field-compact", "mono-input", className].filter(Boolean).join(" ");
+
+  return (
+    <Space.Compact block className={nextClassName}>
+      <span className="field-addon">{label}</span>
+      <Input value={value} onChange={onChange} />
+    </Space.Compact>
+  );
+}
+
 function ResultCard({ title, result, placeholder, onCopy }) {
   const summary = summarizeResult(result);
 
@@ -87,15 +98,15 @@ function ResultCard({ title, result, placeholder, onCopy }) {
           </Button>
         ) : null
       }
-      className="glass-card h-full"
+      className="glass-card"
     >
       {!result ? (
-        <div className="grid min-h-[260px] place-items-center content-center gap-3 text-center text-slate-500">
-          <ExperimentOutlined className="text-4xl text-teal-700" />
+        <div className="result-placeholder">
+          <ExperimentOutlined className="result-placeholder-icon" />
           <Paragraph className="!mb-0">{placeholder}</Paragraph>
         </div>
       ) : (
-        <Space direction="vertical" size={16} className="w-full">
+        <Space orientation="vertical" size={16} className="stack-fill">
           <Space wrap>
             <Tag
               color={result.ok === false ? "error" : "success"}
@@ -108,14 +119,14 @@ function ResultCard({ title, result, placeholder, onCopy }) {
             ))}
           </Space>
 
-          {result.message ? <Alert type="info" showIcon message={result.message} /> : null}
-          {result.error ? <Alert type="error" showIcon message={result.error} /> : null}
+          {result.message ? <Alert type="info" showIcon title={result.message} /> : null}
+          {result.error ? <Alert type="error" showIcon title={result.error} /> : null}
 
           {result.matrixText ? (
             <div>
               <Text className="section-title">Matrix Output</Text>
               <TextArea
-                className="result-textarea"
+                className="result-textarea mono-textarea"
                 value={result.matrixText}
                 readOnly
                 autoSize={{ minRows: 8, maxRows: 16 }}
@@ -127,7 +138,7 @@ function ResultCard({ title, result, placeholder, onCopy }) {
             <div>
               <Text className="section-title">Report</Text>
               <TextArea
-                className="result-textarea"
+                className="result-textarea mono-textarea"
                 value={result.reportText}
                 readOnly
                 autoSize={{ minRows: 10, maxRows: 20 }}
@@ -143,7 +154,7 @@ function ResultCard({ title, result, placeholder, onCopy }) {
                 label: "Raw JSON",
                 children: (
                   <TextArea
-                    className="result-textarea"
+                    className="result-textarea mono-textarea"
                     value={prettyPrint(result)}
                     readOnly
                     autoSize={{ minRows: 8, maxRows: 18 }}
@@ -155,63 +166,6 @@ function ResultCard({ title, result, placeholder, onCopy }) {
         </Space>
       )}
     </Card>
-  );
-}
-
-function MetricStrip({ isRuntimeReady, runtimeStatus, activeResultCount }) {
-  return (
-    <Row gutter={[16, 16]} className="mb-5">
-      <Col xs={12} md={6}>
-        <Card className="glass-card">
-          <div className="space-y-2">
-            <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
-              Status
-            </div>
-            <div className="text-lg font-semibold text-slate-900">
-              {isRuntimeReady ? "Ready" : "Starting"}
-            </div>
-          </div>
-        </Card>
-      </Col>
-      <Col xs={12} md={6}>
-        <Card className="glass-card">
-          <div className="space-y-2">
-            <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
-              Workspace
-            </div>
-            <div className="text-lg font-semibold text-slate-900">3 analysis tabs</div>
-          </div>
-        </Card>
-      </Col>
-      <Col xs={12} md={6}>
-        <Card className="glass-card">
-          <div className="space-y-2">
-            <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
-              Examples
-            </div>
-            <div className="text-lg font-semibold text-slate-900">Ready to load</div>
-          </div>
-        </Card>
-      </Col>
-      <Col xs={12} md={6}>
-        <Card className="glass-card">
-          <div className="space-y-2">
-            <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
-              Results
-            </div>
-            <div className="text-lg font-semibold text-slate-900">{activeResultCount} open</div>
-          </div>
-        </Card>
-      </Col>
-      <Col span={24}>
-        <Alert
-          banner
-          type={isRuntimeReady ? "success" : "warning"}
-          message={runtimeStatus}
-          showIcon
-        />
-      </Col>
-    </Row>
   );
 }
 
@@ -232,7 +186,7 @@ function Gf2Tab({
     <Row gutter={[20, 20]}>
       <Col xs={24} xl={14}>
         <Card
-          className="glass-card h-full"
+          className="glass-card h-full tool-card"
           title="GF(2) Matrix Workbench"
           extra={
             <Button
@@ -255,6 +209,7 @@ function Gf2Tab({
             <Col xs={24} lg={12}>
               <Text className="section-title">Matrix A</Text>
               <TextArea
+                className="mono-textarea"
                 value={matrixA}
                 onChange={(event) => setMatrixA(event.target.value)}
                 autoSize={{ minRows: 10, maxRows: 18 }}
@@ -263,6 +218,7 @@ function Gf2Tab({
             <Col xs={24} lg={12}>
               <Text className="section-title">Matrix B</Text>
               <TextArea
+                className="mono-textarea"
                 value={matrixB}
                 onChange={(event) => setMatrixB(event.target.value)}
                 autoSize={{ minRows: 10, maxRows: 18 }}
@@ -273,11 +229,11 @@ function Gf2Tab({
           <Divider />
 
           <Space wrap size={[12, 12]}>
-            <Input
-              addonBefore="Exponent k"
+            <CompactLabeledInput
+              label="Exponent k"
               value={matrixExponent}
               onChange={(event) => setMatrixExponent(event.target.value)}
-              className="w-full md:!w-[190px]"
+              className="compact-input mono-input"
             />
             <Button
               type="primary"
@@ -356,7 +312,7 @@ function Gf2mTab({
     <Row gutter={[20, 20]}>
       <Col xs={24} xl={12}>
         <Card
-          className="glass-card h-full"
+          className="glass-card h-full tool-card"
           title="GF(2^m) Element"
           extra={
             <Button
@@ -374,10 +330,25 @@ function Gf2mTab({
           <Paragraph type="secondary">
             Generate a binary multiplication matrix from one field element or a generator power.
           </Paragraph>
-          <Space direction="vertical" size={14} className="w-full">
-            <Input addonBefore="Modulus p(x)" value={modulus} onChange={(event) => setModulus(event.target.value)} />
-            <Input addonBefore="Element a" value={element} onChange={(event) => setElement(event.target.value)} />
-            <Input addonBefore="L power k" value={generatorPower} onChange={(event) => setGeneratorPower(event.target.value)} />
+          <Space orientation="vertical" size={14} className="stack-fill">
+            <CompactLabeledInput
+              label="Modulus p(x)"
+              value={modulus}
+              onChange={(event) => setModulus(event.target.value)}
+              className="mono-input"
+            />
+            <CompactLabeledInput
+              label="Element a"
+              value={element}
+              onChange={(event) => setElement(event.target.value)}
+              className="mono-input"
+            />
+            <CompactLabeledInput
+              label="L power k"
+              value={generatorPower}
+              onChange={(event) => setGeneratorPower(event.target.value)}
+              className="mono-input"
+            />
             <Space wrap>
               <Button
                 type="primary"
@@ -416,7 +387,7 @@ function Gf2mTab({
         <Row gutter={[20, 20]}>
           <Col xs={24} xl={12}>
             <Card
-              className="glass-card h-full"
+              className="glass-card h-full tool-card"
               title="GF(2^m) Matrix Expansion"
               extra={
                 <Button icon={<ReloadOutlined />} onClick={() => setGf2mMatrix(initialGf2mMatrix)}>
@@ -427,11 +398,17 @@ function Gf2mTab({
               <Paragraph type="secondary">
                 Expand a field matrix into its binary block matrix using the active modulus.
               </Paragraph>
-              <Space direction="vertical" size={14} className="w-full">
-                <Input addonBefore="Modulus p(x)" value={modulus} onChange={(event) => setModulus(event.target.value)} />
+              <Space orientation="vertical" size={14} className="stack-fill">
+                <CompactLabeledInput
+                  label="Modulus p(x)"
+                  value={modulus}
+                  onChange={(event) => setModulus(event.target.value)}
+                  className="mono-input"
+                />
                 <div>
                   <Text className="section-title">GF(2^m) Matrix</Text>
                   <TextArea
+                    className="mono-textarea"
                     value={gf2mMatrix}
                     onChange={(event) => setGf2mMatrix(event.target.value)}
                     autoSize={{ minRows: 10, maxRows: 18 }}
@@ -477,7 +454,7 @@ function LowXorTab({
     <Row gutter={[20, 20]}>
       <Col xs={24} xl={11}>
         <Card
-          className="glass-card h-full"
+          className="glass-card h-full tool-card"
           title="Low-Xor Search"
           extra={
             <Button icon={<ReloadOutlined />} onClick={() => setLowXorMatrix(initialLowXorMatrix)}>
@@ -490,6 +467,7 @@ function LowXorTab({
           </Paragraph>
           <Text className="section-title">Input Matrix</Text>
           <TextArea
+            className="mono-textarea"
             value={lowXorMatrix}
             onChange={(event) => setLowXorMatrix(event.target.value)}
             autoSize={{ minRows: 14, maxRows: 22 }}
@@ -522,9 +500,9 @@ function LowXorTab({
 function MatrixToolsWorkbench() {
   const { message } = AntdApp.useApp();
 
-  const [runtimeStatus, setRuntimeStatus] = useState("Starting computation engine...");
   const [isRuntimeReady, setIsRuntimeReady] = useState(false);
   const [busyKey, setBusyKey] = useState(null);
+  const [activeTab, setActiveTab] = useState("gf2");
 
   const [matrixA, setMatrixA] = useState(initialMatrixA);
   const [matrixB, setMatrixB] = useState(initialMatrixB);
@@ -548,14 +526,12 @@ function MatrixToolsWorkbench() {
       .then(() => {
         if (!cancelled) {
           setIsRuntimeReady(true);
-          setRuntimeStatus("Computation engine is ready.");
         }
       })
       .catch((error) => {
         if (!cancelled) {
           setIsRuntimeReady(false);
-          const nextMessage = error instanceof Error ? error.message : String(error);
-          setRuntimeStatus(`Failed to start computation engine: ${nextMessage}`);
+          message.error(error instanceof Error ? error.message : String(error));
         }
       });
 
@@ -563,11 +539,6 @@ function MatrixToolsWorkbench() {
       cancelled = true;
     };
   }, []);
-
-  const activeResultCount = useMemo(
-    () => [gf2Output, gf2mElementOutput, gf2mMatrixOutput, lowXorOutput].filter(Boolean).length,
-    [gf2Output, gf2mElementOutput, gf2mMatrixOutput, lowXorOutput]
-  );
 
   async function runAction(actionKey, functionName, args, target) {
     setBusyKey(actionKey);
@@ -602,7 +573,6 @@ function MatrixToolsWorkbench() {
         } else if (target === "lowxor") {
           setLowXorOutput(failure);
         }
-        setRuntimeStatus(`Operation failed: ${nextMessage}`);
       });
       message.error(nextMessage);
     } finally {
@@ -620,52 +590,12 @@ function MatrixToolsWorkbench() {
 
   return (
     <Layout className="matrix-shell">
-      <Header className="h-auto bg-transparent px-3 pb-4 pt-7 md:px-6">
-        <div className="glass-card mx-auto max-w-[1360px] rounded-[28px] bg-[linear-gradient(135deg,rgba(255,251,241,0.94),rgba(240,249,246,0.92))] px-5 py-6 md:px-8 md:py-8">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_320px] lg:items-end">
-            <div>
-              <Tag color="processing" className="mb-4 text-[12px] uppercase tracking-[0.16em]">
-                Matrix Tools
-              </Tag>
-              <Title className="!mb-0 max-w-[9ch] !font-serif !text-[clamp(2.2rem,5vw,4.8rem)] !leading-[0.92] !text-matrix-ink">
-                Binary Matrix Lab
-              </Title>
-              <Paragraph className="mt-4 mb-0 max-w-[58ch] text-base leading-7 text-matrix-muted">
-                A focused browser workspace for binary matrix algebra, finite-field expansion,
-                and low-xor analysis.
-              </Paragraph>
-            </div>
-            <div className="rounded-[24px] border border-slate-900/8 bg-white/55 p-5">
-              <Text className="section-title">Flow</Text>
-              <div className="space-y-3 text-sm leading-6 text-slate-600">
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-teal-700/10 font-semibold text-teal-800">1</span>
-                  <span>Paste or edit matrix inputs in the active tab.</span>
-                </div>
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-teal-700/10 font-semibold text-teal-800">2</span>
-                  <span>Trigger one compiled routine from the WASM bridge.</span>
-                </div>
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-teal-700/10 font-semibold text-teal-800">3</span>
-                  <span>Inspect the structured result, matrix output, and raw JSON.</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </Header>
-
-      <Content className="mx-auto w-[calc(100vw-16px)] max-w-[1360px] pb-8 pt-2 md:w-[min(1360px,calc(100vw-24px))]">
-        <MetricStrip
-          isRuntimeReady={isRuntimeReady}
-          runtimeStatus={runtimeStatus}
-          activeResultCount={activeResultCount}
-        />
-
-        <Card className="glass-card">
+      <Content className="app-content-shell">
+        <Card className="glass-card tabs-shell">
           <Tabs
             size="large"
+            activeKey={activeTab}
+            onChange={setActiveTab}
             items={[
               {
                 key: "gf2",
@@ -756,14 +686,13 @@ export default function App() {
           colorSuccess: "#13795b",
           colorWarning: "#c27c10",
           colorError: "#b42318",
-          colorBgLayout: "#eef4f2",
-          colorBgContainer: "rgba(255,255,255,0.86)",
-          colorText: "#102a2b",
-          colorTextSecondary: "#516062",
+          colorBgLayout: "#f3f6f9",
+          colorBgContainer: "rgba(255,255,255,0.88)",
+          colorText: "#1f2a33",
+          colorTextSecondary: "#5f7183",
           borderRadius: 18,
-          fontFamily:
-            '"Avenir Next", "Segoe UI Variable", "PingFang SC", "Helvetica Neue", sans-serif',
-          boxShadowTertiary: "0 20px 60px rgba(16, 42, 43, 0.10)",
+          fontFamily: '"IBM Plex Sans", "Segoe UI", "PingFang SC", sans-serif',
+          boxShadowTertiary: "0 16px 40px rgba(31, 42, 51, 0.08)",
         },
         components: {
           Card: {

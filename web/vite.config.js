@@ -5,7 +5,6 @@ export default defineConfig({
   plugins: [react()],
   base: "./",
   build: {
-    cssMinify: "esbuild",
     rollupOptions: {
       output: {
         manualChunks(id) {
