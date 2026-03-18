@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@theme {
+  --color-matrix-ink: #102a2b;
+  --color-matrix-muted: #516062;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(circle at top left, rgba(255, 255, 255, 0.88), transparent 30%),
+      linear-gradient(180deg, #f7f3e8 0%, #eef4f2 40%, #e7f0f0 100%);
+    color: var(--color-matrix-ink);
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(16, 42, 43, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(16, 42, 43, 0.035) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), transparent 88%);
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply border border-slate-900/8 bg-white/80 backdrop-blur-md shadow-[0_20px_60px_rgba(16,42,43,0.10)];
+  }
+
+  .section-title {
+    @apply mb-2 text-[12px] font-bold uppercase tracking-[0.16em] text-slate-500;
+  }
+}
+
+@layer utilities {
+  .matrix-shell {
+    @apply min-h-screen bg-transparent;
+  }
+}
+
+.ant-layout {
+  background: transparent !important;
+}
+
+.ant-card,
+.ant-alert,
+.ant-collapse {
+  border-color: rgba(16, 42, 43, 0.08) !important;
+}
+
+.ant-btn {
+  border-radius: 999px !important;
+}
+
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-input-group-addon,
+.ant-input-number,
+.ant-input-number-input-wrap {
+  border-radius: 14px !important;
+}
+
+.ant-input-group-wrapper .ant-input-group-addon:first-child {
+  border-start-start-radius: 14px !important;
+  border-end-start-radius: 14px !important;
+}
+
+.ant-input-group-wrapper .ant-input:last-child {
+  border-start-end-radius: 14px !important;
+  border-end-end-radius: 14px !important;
+}
+
+.ant-tabs-nav {
+  margin-bottom: 1.25rem !important;
+}
+
+.result-textarea.ant-input {
+  font-family: "SF Mono", "Monaco", "Menlo", monospace;
+  line-height: 1.55;
+}

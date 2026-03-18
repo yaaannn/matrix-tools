@@ -1,3 +1,5 @@
+#include "xor_8.h"
+
 #include <algorithm>
 #include <cstdint>
 #include <cstdlib>
@@ -13,52 +15,15 @@
 
 using namespace std;
 
+#ifndef MULTI_THREAD_FLAG
 #define MULTI_THREAD_FLAG 1
+#endif
+
+#ifndef THREAD_NUM
 #define THREAD_NUM 4
+#endif
 
 #define FILENAME "static/result.txt"
-
-struct Row {
-  int nbits;
-  vector<uint64_t> words;
-
-  Row() : nbits(0) {}
-  explicit Row(int n) : nbits(n), words((n + 63) / 64, 0) {}
-
-  int size() const { return nbits; }
-
-  bool test(int idx) const {
-    return ((words[idx / 64] >> (idx % 64)) & 1ULL) != 0;
-  }
-
-  void set(int idx, bool value = true) {
-    const uint64_t mask = 1ULL << (idx % 64);
-    if (value) {
-      words[idx / 64] |= mask;
-    } else {
-      words[idx / 64] &= ~mask;
-    }
-  }
-
-  int count() const {
-    int total = 0;
-    for (uint64_t word : words) {
-      total += __builtin_popcountll(word);
-    }
-    return total;
-  }
-
-  Row &operator^=(const Row &other) {
-    for (size_t i = 0; i < words.size(); ++i) {
-      words[i] ^= other.words[i];
-    }
-    return *this;
-  }
-
-  bool operator==(const Row &other) const {
-    return nbits == other.nbits && words == other.words;
-  }
-};
 
 static ostream &operator<<(ostream &os, const Row &row) {
   for (int i = row.nbits - 1; i >= 0; --i) {
@@ -76,26 +41,12 @@ static void print_row_spaced(ostream &os, const Row &row) {
   }
 }
 
-struct xpair {
-  int src;
-  int dst;
-  bool flag;
-};
-
 struct thread_data {
   vector<xpair> seq;
   int gap;
   int start;
   int len;
   int dim;
-};
-
-struct LowXorResult {
-  int xor_count;
-  vector<Row> original_matrix;
-  vector<Row> reduced_matrix;
-  vector<xpair> seq;
-  string report_text;
 };
 
 vector<Row> get_matrix(const char *filename);
@@ -124,7 +75,6 @@ void update_seq(vector<xpair> &seq, const vector<int> &tab, int start);
 void get_equivalent_seq(vector<xpair> &seq, int gap, int start, int dim);
 string build_seq_report(const vector<Row> &m, vector<Row> tmp_m,
                         const vector<xpair> &seq);
-LowXorResult solve_low_xor_once(const vector<Row> &m);
 
 mt19937 rand_generator(time(NULL));
 

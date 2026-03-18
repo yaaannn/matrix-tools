@@ -3,6 +3,10 @@
 
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /**
  * 计算 C = A * B（GF(2)），n×n，行打包（每行按 64bit chunk）。
  * 约定：B_T 传入的是 B 的转置（B^T）的“行打包”。
@@ -65,5 +69,9 @@ int gf2_inv(const uint8_t *M, uint8_t *Inv, int n);
  *   -3  : 负幂所需的逆矩阵不存在
  */
 int gf2_pow(const uint8_t *M, long long exp, uint8_t *Out, int n);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif // MATRIX_GF2_PACKED_H

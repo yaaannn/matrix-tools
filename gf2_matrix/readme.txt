@@ -1,7 +1,7 @@
 gf2_matrix
 
 Overview
-This module provides the core GF(2) matrix implementation used by the GUI.
+This module provides the core GF(2) matrix implementation used by the WASM API.
 It is a pure C module and no longer provides a separate standalone CLI.
 
 Files
@@ -22,4 +22,4 @@ gf2_pow
 Notes
 The implementation is designed for binary matrices only.
 Negative powers are supported through matrix inversion.
-This module is linked directly by the ImGui application.
+This module is linked directly by the extracted core library.
